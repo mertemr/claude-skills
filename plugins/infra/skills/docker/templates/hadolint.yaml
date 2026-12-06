@@ -1,0 +1,10 @@
+# .hadolint.yaml at the repository root.
+failure-threshold: warning
+ignored:
+  - DL3018 # apk packages follow the base image's pin
+  - DL3008 # apt packages likewise
+trustedRegistries:
+  - docker.io
+  - ghcr.io
+  - gcr.io
+  # - <the registry host from the stack>

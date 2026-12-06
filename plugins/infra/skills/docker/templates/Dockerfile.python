@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1.19
+# Python service: dependencies in /opt/venv, built with uv, copied into a clean runtime.
+# Guidance: infra:docker references/images.md (Python). Delete what this service does not use.
+
+ARG PYTHON_TAG=3.13-alpine3.22
+ARG UV_TAG=0.9.7
+
+FROM ghcr.io/astral-sh/uv:${UV_TAG} AS uv
+
+FROM python:${PYTHON_TAG} AS deps
+# Compilers for dependencies without a musl wheel; remove when every wheel is prebuilt.
+RUN apk add --no-cache build-base git
+COPY --from=uv /uv /usr/local/bin/uv
+ENV UV_FROZEN=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
+WORKDIR /src
+# Third-party dependencies only: this layer survives every change to the code.
+# A private git dependency reads GIT_TOKEN from a build secret; the rewrite lives in this RUN's env only.
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=secret,id=GIT_TOKEN,env=GIT_TOKEN \
+    if [ -n "${GIT_TOKEN:-}" ]; then \
+      export GIT_CONFIG_COUNT=1 \
+             GIT_CONFIG_KEY_0="url.https://x-access-token:${GIT_TOKEN}@github.com/.insteadOf" \
+             GIT_CONFIG_VALUE_0="https://github.com/"; \
+    fi; \
+    uv sync --no-dev --no-install-project
+COPY . .
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --no-dev --no-editable
+
+FROM python:${PYTHON_TAG} AS runtime
+RUN apk add --no-cache tzdata \
+ && addgroup -S -g 1000 app \
+ && adduser -S -D -H -u 1000 -G app -s /sbin/nologin app
+ENV PATH=/opt/venv/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+WORKDIR /srv
+COPY --from=deps /opt/venv /opt/venv
+# Code stays root's; only the directory the app writes to is its own.
+COPY --exclude=docker --exclude=tests . .
+RUN install -d -o 1000 -g 1000 /srv/var
+COPY --chmod=0755 docker/entrypoint.sh /usr/local/bin/entrypoint
+USER 1000:1000
+EXPOSE 8000
+ENTRYPOINT ["/usr/local/bin/entrypoint"]
+CMD ["gunicorn", "--config", "/srv/gunicorn.conf.py"]

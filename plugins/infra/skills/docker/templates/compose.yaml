@@ -1,0 +1,88 @@
+# A local stack: web, a worker, Postgres and Redis, each behind its own profile.
+# Start with the secret manager's run command around it, e.g.
+#   infisical run --env=dev -- docker compose up -d
+# Guidance: infra:docker references/compose.md.
+name: ${COMPOSE_PROJECT_NAME:?set it in .env}
+
+x-service: &service
+  restart: unless-stopped
+  environment: &env
+    TZ: ${TZ:-UTC}
+  logging:
+    driver: json-file
+    options: { max-size: 50m, max-file: "3" }
+  deploy:
+    resources:
+      limits: { memory: 768M }
+
+services:
+  postgres:
+    <<: *service
+    image: postgres:${POSTGRES_TAG:?set it in .env}
+    profiles: [postgres, web, worker]
+    environment:
+      <<: *env
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: # from the secret manager
+    ports: ["127.0.0.1:${POSTGRES_PORT:?set it in .env}:5432"]
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 20s
+      start_period: 10s
+      start_interval: 1s
+
+  redis:
+    <<: *service
+    image: redis:${REDIS_TAG:?set it in .env}
+    profiles: [redis, worker]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 20s
+      start_interval: 1s
+
+  migrate:
+    <<: *service
+    image: ${REGISTRY:?set it in .env}/${APP_IMAGE:?set it in .env}:${APP_TAG:?set it in .env}
+    profiles: [web, worker]
+    restart: "no"
+    command: ["python", "-m", "app.migrate"]
+    environment: &app-env
+      <<: *env
+      DATABASE_HOST: postgres
+      DATABASE_PASSWORD: # from the secret manager
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    <<: *service
+    image: ${REGISTRY}/${APP_IMAGE}:${APP_TAG}
+    # build: { context: ../app, target: runtime }   # to work on the app itself
+    profiles: [web]
+    environment:
+      <<: *app-env
+      WAIT_FOR: postgres:5432
+    ports: ["127.0.0.1:${WEB_PORT:?set it in .env}:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+      interval: 20s
+      start_period: 20s
+      start_interval: 1s
+
+  worker:
+    <<: *service
+    image: ${REGISTRY}/${APP_IMAGE}:${APP_TAG}
+    profiles: [worker]
+    command: ["python", "-m", "app.worker"]
+    environment:
+      <<: *app-env
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+volumes:
+  pg: {}

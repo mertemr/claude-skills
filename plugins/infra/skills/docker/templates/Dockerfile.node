@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1.12
+# Node service: the pnpm store filled from the lockfile alone, then an offline install and a build;
+# the runtime is a fresh node image with production modules only.
+# Guidance: infra:docker references/images.md (Node).
+
+ARG NODE_TAG=24.11-alpine3.22
+
+FROM node:${NODE_TAG} AS pnpm
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH CI=1
+WORKDIR /src
+COPY package.json ./
+# The exact pnpm the repository names in packageManager.
+# hadolint ignore=DL3016
+RUN npm install --global "$(node -p 'require("./package.json").packageManager')"
+
+FROM pnpm AS build
+# Depends on the lockfile only, so the store survives every code change.
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    --mount=type=bind,source=pnpm-lock.yaml,target=pnpm-lock.yaml \
+    --mount=type=secret,id=NPM_TOKEN,env=NPM_TOKEN \
+    pnpm fetch
+COPY . .
+RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
+    pnpm install --offline --frozen-lockfile \
+ && pnpm run build \
+ && pnpm prune --prod --ignore-scripts
+
+FROM node:${NODE_TAG} AS runtime
+ENV NODE_ENV=production
+WORKDIR /srv
+COPY --from=build /src/package.json ./
+COPY --from=build /src/node_modules ./node_modules
+COPY --from=build /src/dist ./dist
+# The image's own node user is UID 1000.
+USER 1000:1000
+EXPOSE 8000
+CMD ["node", "dist/main.js"]

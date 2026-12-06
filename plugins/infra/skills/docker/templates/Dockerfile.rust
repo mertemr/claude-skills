@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1.12
+# A static Rust binary on distroless. Each architecture is built on its own runner (references/ci.md),
+# so there is no cross-compilation here. Guidance: infra:docker references/images.md (static).
+
+ARG RUST_TAG=1.91-alpine3.22
+ARG BIN=app
+
+FROM rust:${RUST_TAG} AS build
+ARG BIN
+RUN apk add --no-cache musl-dev
+WORKDIR /src
+COPY . .
+# target/ is a cache mount, so the binary leaves it within the same RUN.
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --release --locked --bin "${BIN}" \
+ && install -D "target/release/${BIN}" /out/app
+
+# Pin this by digest in the repository's copy: docker buildx imagetools inspect <image>
+FROM gcr.io/distroless/static-debian12:nonroot AS runtime
+COPY --from=build /out/app /app
+USER nonroot:nonroot
+EXPOSE 8000
+ENTRYPOINT ["/app"]

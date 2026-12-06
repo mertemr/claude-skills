@@ -1,0 +1,8 @@
+{
+  "name": "infra",
+  "version": "0.2.3",
+  "description": "Personal infrastructure standards: docker (non-root images with read-only code, pinned or verified inputs, build secrets, signal-safe entrypoints, allowlist build contexts, native multi-arch builds, local compose stacks, and an image check script), terraform (adoptable names, tags merged last, nullable feature objects, secrets by reference so no value reaches the state, mocked plan-only tests, tag releases, moving resources without replacing them, reading every plan) and actions (SHA pins, least privilege, untrusted values kept out of scripts, OIDC and GitHub App tokens, reusable workflows as contracts, actionlint, zizmor and pinact). Cloud and secret manager are named once in references/stack.md.",
+  "author": {
+    "name": "mertemr"
+  }
+}

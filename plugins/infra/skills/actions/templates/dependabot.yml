@@ -1,0 +1,36 @@
+# .github/dependabot.yml — keep only the ecosystems the repository really has.
+# Monthly, cooled down, grouped by update type; majors arrive one PR each.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+      semver-major-days: 30
+    groups:
+      patch:
+        update-types: [patch]
+      minor:
+        update-types: [minor]
+    ignore:
+      # Your own ref-pinned producer repo stays on @main (references/security.md).
+      - dependency-name: "<owner>/<producer-repo>*"
+
+  - package-ecosystem: npm # or uv, pip, composer, gomod, cargo, docker, terraform
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 14
+      semver-major-days: 30
+    groups:
+      patch:
+        update-types: [patch]
+      minor:
+        update-types: [minor]
+      security:
+        applies-to: security-updates
+        update-types: [patch, minor]

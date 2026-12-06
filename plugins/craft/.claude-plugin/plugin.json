@@ -1,0 +1,8 @@
+{
+  "name": "craft",
+  "version": "0.2.3",
+  "description": "A personal way of building software, four entry points instead of a chain of steps: plan settles an open request (reason first, ask only the decisions that change the build one at a time) and writes it as an openspec change, make builds that change task by task with tests and resumes where it stopped, prove tests anything that was done by independent observation and analysis and archives a passing change, fix finds a bug's root cause with a regression test, and ship holds the git and GitHub conventions under all of them (base branch, identity, branches, commits, the PR title and body, merging). A personal memory vault is read and kept by all four without asking, except for what the agent cannot settle itself.",
+  "author": {
+    "name": "mertemr"
+  }
+}

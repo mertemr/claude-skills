@@ -1,0 +1,28 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "mertemr",
+  "description": "Personal Claude Code plugins. One plugin per way of working, each a small set of skills.",
+  "owner": {
+    "name": "mertemr"
+  },
+  "plugins": [
+    {
+      "name": "sessions",
+      "source": "./plugins/sessions",
+      "description": "Working across several Claude sessions at once: the main chat as a coordinator that takes inventory, splits work, writes briefs, verifies what sessions report, routes events to their owner and reports each turn.",
+      "category": "workflow"
+    },
+    {
+      "name": "craft",
+      "source": "./plugins/craft",
+      "description": "Five skills for building software alone: four entry points - plan (an open request settled one decision at a time, written as an openspec change), make (built task by task, resumable), prove (independent observation and analysis of anything done; archives a passing change), fix (root cause plus regression test) - and ship under all of them (git and GitHub conventions: branches, commits, PR body, merging). A personal memory vault kept automatically.",
+      "category": "workflow"
+    },
+    {
+      "name": "infra",
+      "source": "./plugins/infra",
+      "description": "Infrastructure standards: docker (secure, pinned, multi-arch images and compose stacks), terraform (modules, roots, tests, releases, state moves, reading the plan) and actions (pinned, least-privilege GitHub Actions and reusable workflows). Providers named once in a stack file, so a cloud or secret manager swap changes one file.",
+      "category": "development"
+    }
+  ]
+}

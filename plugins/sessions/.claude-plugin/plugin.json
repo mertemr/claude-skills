@@ -1,0 +1,8 @@
+{
+  "name": "sessions",
+  "version": "0.2.0",
+  "description": "Working across several Claude sessions at once: the main chat as a coordinator that takes inventory from the source, splits work into one-session-one-repo-one-outcome pieces, writes self-contained briefs, verifies every session's report against the real system, routes events to their owner and reports each turn.",
+  "author": {
+    "name": "mertemr"
+  }
+}

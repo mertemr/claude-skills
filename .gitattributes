@@ -1,0 +1,3 @@
+# Store text files with LF endings, whatever OS they were edited on, so diffs stay
+# limited to real changes.
+* text=auto eol=lf

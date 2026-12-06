@@ -1,0 +1,8 @@
+# .github/zizmor.yml — pinning policy only, no baseline of ignored findings.
+# Your own shared producer repo is ref-pinned (@main); everything else is hash-pinned.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "<owner>/*": ref-pin
+        "*": hash-pin

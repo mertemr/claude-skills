@@ -1,0 +1,24 @@
+# .dockerignore as an allowlist: nothing goes into the build context unless it is named below.
+# A new top-level directory the build needs must be added here, which is the point: nothing reaches
+# the context by accident (.env files, keys, the git history, local caches).
+*
+
+# Build inputs. Keep only what this repository has.
+!pyproject.toml
+!uv.lock
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!Cargo.toml
+!Cargo.lock
+!tsconfig*.json
+!gunicorn.conf.py
+!src/
+!docker/
+
+# Even inside an allowed directory.
+**/.env*
+**/__pycache__/
+**/node_modules/
+**/*.pem
+**/*.key
