@@ -34,24 +34,24 @@ and leave the user's alone.
 Measure to find candidates, then **read each candidate before calling it one**. A number never
 justifies a removal.
 
-Show the findings numbered, so the user can answer "1, 3 and 5":
+Show the findings numbered, so the user can answer "1, 3 and 5", with the labels in the user's language:
 
 ```markdown
-**Bulgular — <target>** (<size now>)
+**Findings — <target>** (<size now>)
 
-Yanlış
+Wrong
 1. <file:line> — <what it says> → <what is true, and where that was seen>
-Fazlalık
+Not needed
 2. <what> — <why it is not needed; where the same thing already lives>
-Kalsın
+Keep
 - <what looks removable but is not> — <why>
 ```
 
-**Kalsın** is not optional: it shows what was weighed, and it is where the user corrects a wrong
+**Keep** is not optional: it shows what was weighed, and it is where the user corrects a wrong
 reading. Then ask once which to do, with `AskUserQuestion` (multi-select, grouped, recommended first) when
 the harness has it. Ask separately, one at a time, only what the repository cannot answer: a rule
 that contradicts the code (which side is right?), a guide that names something not found anywhere.
-"Hepsini yap" covers every finding listed, not one found later.
+"Do them all" covers every finding listed, not one found later.
 
 ## 3. Guides
 
@@ -130,11 +130,11 @@ Rerun the baseline checks on the final tree, then report in the user's language:
 
 ```
 <target>: <before> → <after>  (<bytes / lines / tests / seconds>)
-Silinen:    <what, and what still covers it>
-Birleşen:   <what>
-Düzeltilen: <wrong → right>
-Kontrol:    <command → result; the proof of §4 or §5>
-Bakılmadı:  <what was not read, or not checked>
+Removed:     <what, and what still covers it>
+Merged:      <what>
+Corrected:   <wrong → right>
+Checked:     <command → result; the proof of §4 or §5>
+Not covered: <what was not read, or not checked>
 ```
 
 Say how much was read: a survey that covered part of the files is not a review of all of them. If
