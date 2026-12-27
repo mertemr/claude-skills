@@ -5,7 +5,7 @@ claude plugin marketplace add mertemr/claude-skills
 claude plugin install craft@mertemr
 ```
 
-Four entry points for building software alone. Not a chain of steps to run in order: each one
+Five entry points for building software alone. Not a chain of steps to run in order: each one
 carries its work to the end, and hands over to another only when the work changes kind.
 
 | Skill | You say | It does |
@@ -14,10 +14,11 @@ carries its work to the end, and hands over to another only when the work change
 | `/craft:make` | "uygula", "devam et", a change name | Picks the change up at its first unticked task — in the same session or a fresh one — builds it task by task with tests, then runs `prove` |
 | `/craft:prove` | "çalışıyor mu", "doğrula", "review this PR", or `make` finished | Writes down what must hold before looking, watches it run, reads the diff without trusting the author's account; on a passing change archives it so the spec merges with the code |
 | `/craft:fix` | "bu çalışmıyor", "hata var", or `prove` found a defect | Reproduce, localize, one hypothesis at a time, the smallest fix, a regression test seen red first, the same mistake checked elsewhere |
+| `/craft:tidy` | "claude.md'yi incele", "yorumları kısalt", "bayat testleri temizle" | Measures and reads guides, comments or tests, shows numbered findings and what should stay, asks which to do, does those, and proves with a command that the code and the coverage are the same |
 
 A known one-line fix, a question or an unrelated task enters none of them.
 
-Under all four sits `/craft:ship`, the git and GitHub conventions. It loads itself before any branch,
+Under all five sits `/craft:ship`, the git and GitHub conventions. It loads itself before any branch,
 commit, push, PR or merge — inside the other skills or on its own ("commit at", "PR aç"):
 
 - the base branch, read from the repository's rulesets and history, and a current start;
@@ -67,7 +68,7 @@ when this session wrote the code or the tier is `critical` — with no account o
 ## Memory
 
 A personal vault — `$CRAFT_VAULT`, else `~/ai-memory`, a git repository of Markdown notes — read by
-all four before working and written when they finish. No separate step and no "should I save
+all five before working and written when they finish. No separate step and no "should I save
 this?": decisions that bind later work, observed facts, traps, and work left for later (`[later]`)
 are kept automatically; contradictions, duplicates, dead pointers and oversized notes are tidied
 whenever a note is touched. The agent asks only what it cannot settle: evidence contradicting a

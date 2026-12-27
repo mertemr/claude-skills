@@ -15,7 +15,7 @@
     {
       "name": "craft",
       "source": "./plugins/craft",
-      "description": "Five skills for building software alone: four entry points - plan (an open request settled one decision at a time, written as an openspec change), make (built task by task, resumable), prove (independent observation and analysis of anything done; archives a passing change), fix (root cause plus regression test) - and ship under all of them (git and GitHub conventions: branches, commits, PR body, merging). A personal memory vault kept automatically.",
+      "description": "Six skills for building software alone: five entry points - plan (an open request settled one decision at a time, written as an openspec change), make (built task by task, resumable), prove (independent observation and analysis of anything done; archives a passing change), fix (root cause plus regression test), tidy (guides, comments and tests slimmed down, with proof that nothing was lost) - and ship under all of them (git and GitHub conventions: branches, commits, PR body, merging). A personal memory vault kept automatically.",
       "category": "workflow"
     },
     {
